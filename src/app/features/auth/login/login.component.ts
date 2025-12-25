@@ -1,6 +1,12 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  ReactiveFormsModule,
+  Validators,
+  FormControl,
+  FormGroup,
+} from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 
@@ -15,7 +21,10 @@ export class LoginComponent {
   loading = signal(false);
   error = signal<string | null>(null);
 
-  form; // <- deklaracja
+  form: FormGroup<{
+    email: FormControl<string>;
+    password: FormControl<string>;
+  }>;
 
   constructor(
     private fb: FormBuilder,
@@ -23,8 +32,8 @@ export class LoginComponent {
     private router: Router
   ) {
     this.form = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
+      email: this.fb.nonNullable.control('', [Validators.required, Validators.email]),
+      password: this.fb.nonNullable.control('', [Validators.required, Validators.minLength(6)]),
     });
   }
 
@@ -39,7 +48,7 @@ export class LoginComponent {
     const { email, password } = this.form.getRawValue();
     this.loading.set(true);
 
-    this.auth.login(email!, password!).subscribe({
+    this.auth.login(email, password).subscribe({
       next: () => {
         this.loading.set(false);
         this.router.navigateByUrl('/dashboard');
