@@ -1,0 +1,25 @@
+<div class="wrap">
+  <header class="top">
+    <h1>Dashboard</h1>
+    <button class="btn" (click)="logout()">Wyloguj</button>
+  </header>
+
+  <section class="card">
+    <div class="row">
+      <h2>Health check</h2>
+      <button class="btn secondary" (click)="refreshHealth()" [disabled]="loading">
+        Odśwież
+      </button>
+    </div>
+
+    <div *ngIf="loading" class="muted">Sprawdzam...</div>
+
+    <div *ngIf="health" class="ok">
+      <div><b>Status:</b> {{ health.status }}</div>
+      <div *ngIf="health.version"><b>Version:</b> {{ health.version }}</div>
+      <div *ngIf="health.time"><b>Time:</b> {{ health.time }}</div>
+    </div>
+
+    <div *ngIf="healthError" class="bad">{{ healthError }}</div>
+  </section>
+</div>
