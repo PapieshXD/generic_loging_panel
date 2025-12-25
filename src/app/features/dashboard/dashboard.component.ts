@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { HealthService, HealthDto } from '../../core/health/health.service';
 import { AuthService } from '../../core/auth/auth.service';
-import { HealthService, HealthResponse } from '../../core/health/health.service';
+import { Router } from '@angular/router';
 
 @Component({
   standalone: true,
@@ -11,34 +11,39 @@ import { HealthService, HealthResponse } from '../../core/health/health.service'
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
 })
-export class DashboardComponent {
-  health: HealthResponse | null = null;
-  healthError: string | null = null;
-  loading = false;
+export class DashboardComponent implements OnInit {
+  loading = signal(false);
+  status = signal<'idle' | 'ok' | 'down'>('idle');
+  health = signal<HealthDto | null>(null);
+  error = signal<string | null>(null);
 
   constructor(
-    private auth: AuthService,
     private healthSvc: HealthService,
+    private auth: AuthService,
     private router: Router
   ) {}
 
   ngOnInit(): void {
-    this.refreshHealth();
+    this.refresh();
   }
 
-  refreshHealth(): void {
-    this.loading = true;
-    this.healthError = null;
+  refresh(): void {
+    console.log('[DASHBOARD] refresh()');
+    this.loading.set(true);
+    this.error.set(null);
+    this.status.set('idle');
 
     this.healthSvc.ping().subscribe({
       next: (res) => {
-        this.loading = false;
-        this.health = res;
+        this.loading.set(false);
+        this.health.set(res);
+        this.status.set(res?.status === 'ok' ? 'ok' : 'down');
       },
-      error: () => {
-        this.loading = false;
-        this.health = null;
-        this.healthError = 'Health check nie przeszedł (API niedostępne lub błąd).';
+      error: (err) => {
+        this.loading.set(false);
+        this.health.set(null);
+        this.status.set('down');
+        this.error.set(err?.message ?? 'Health check failed');
       },
     });
   }

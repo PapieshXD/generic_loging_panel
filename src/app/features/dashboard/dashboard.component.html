@@ -1,25 +1,37 @@
-<div class="wrap">
+<div class="page">
   <header class="top">
     <h1>Dashboard</h1>
     <button class="btn" (click)="logout()">Wyloguj</button>
   </header>
 
   <section class="card">
-    <div class="row">
-      <h2>Health check</h2>
-      <button class="btn secondary" (click)="refreshHealth()" [disabled]="loading">
+    <div class="card__top">
+      <div>
+        <h2>Health check</h2>
+
+        <div class="badge"
+             [class.ok]="status() === 'ok'"
+             [class.down]="status() === 'down'">
+          <span *ngIf="loading()">Sprawdzam...</span>
+          <span *ngIf="!loading() && status() === 'ok'">API OK</span>
+          <span *ngIf="!loading() && status() === 'down'">API DOWN</span>
+          <span *ngIf="!loading() && status() === 'idle'">Brak danych</span>
+        </div>
+      </div>
+
+      <button class="btn btn--ghost" (click)="refresh()" [disabled]="loading()">
         Odśwież
       </button>
     </div>
 
-    <div *ngIf="loading" class="muted">Sprawdzam...</div>
+    <div class="content">
+      <div class="err" *ngIf="error()">{{ error() }}</div>
 
-    <div *ngIf="health" class="ok">
-      <div><b>Status:</b> {{ health.status }}</div>
-      <div *ngIf="health.version"><b>Version:</b> {{ health.version }}</div>
-      <div *ngIf="health.time"><b>Time:</b> {{ health.time }}</div>
+      <pre class="json" *ngIf="health() as h">{{ h | json }}</pre>
+
+      <div class="muted" *ngIf="!loading() && !health() && !error()">
+        Kliknij „Odśwież”, aby pobrać wynik z /api/health.
+      </div>
     </div>
-
-    <div *ngIf="healthError" class="bad">{{ healthError }}</div>
   </section>
 </div>

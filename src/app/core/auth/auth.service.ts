@@ -18,6 +18,12 @@ export class AuthService {
       map(() => true)
     );
   }
+    register(email: string, password: string) {
+    return this.http.post<{ id: number; email: string }>(
+      '/api/auth/register',
+      { email, password }
+    );
+  }
 
   logout(): void {
     localStorage.removeItem(this.tokenKey);

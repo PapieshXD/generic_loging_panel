@@ -1,0 +1,72 @@
+<div class="auth">
+  <div class="auth__bg"></div>
+
+  <div class="auth__card">
+    <div class="auth__header">
+      <div class="auth__logo"></div>
+      <div>
+        <h1>Utwórz konto</h1>
+        <p>Podaj e-mail i hasło, aby założyć konto.</p>
+      </div>
+    </div>
+
+    <div class="alert" *ngIf="error()">{{ error() }}</div>
+    <div class="ok" *ngIf="success()">{{ success() }}</div>
+
+    <form class="auth__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label>E-mail</label>
+        <input
+          type="email"
+          placeholder="np. fifi@domain.com"
+          formControlName="email"
+          [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid"
+        />
+        <div class="msg" *ngIf="form.controls.email.touched && form.controls.email.errors?.['required']">
+          E-mail jest wymagany.
+        </div>
+        <div class="msg" *ngIf="form.controls.email.touched && form.controls.email.errors?.['email']">
+          Podaj poprawny adres e-mail.
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Hasło</label>
+        <input
+          type="password"
+          placeholder="min. 6 znaków"
+          formControlName="password"
+          [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid"
+        />
+        <div class="msg" *ngIf="form.controls.password.touched && form.controls.password.errors?.['required']">
+          Hasło jest wymagane.
+        </div>
+        <div class="msg" *ngIf="form.controls.password.touched && form.controls.password.errors?.['minlength']">
+          Hasło min. 6 znaków.
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Powtórz hasło</label>
+        <input
+          type="password"
+          placeholder="powtórz hasło"
+          formControlName="password2"
+          [class.is-invalid]="form.controls.password2.touched && form.controls.password2.invalid"
+        />
+        <div class="msg" *ngIf="form.controls.password2.touched && form.controls.password2.errors?.['required']">
+          Powtórzenie hasła jest wymagane.
+        </div>
+      </div>
+
+      <button class="btn" type="submit" [disabled]="loading()">
+        {{ loading() ? 'Tworzę konto...' : 'Zarejestruj' }}
+      </button>
+
+      <div class="auth__footer">
+        <span>v0.1</span>
+        <a class="link" routerLink="/login">Mam konto → Zaloguj</a>
+      </div>
+    </form>
+  </div>
+</div>

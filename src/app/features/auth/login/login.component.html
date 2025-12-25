@@ -44,12 +44,11 @@
       </div>
 
       <div class="alert" *ngIf="error()">{{ error() }}</div>
-
+      <a class="link" routerLink="/register">Nie mam konta → Rejestracja</a>
       <button class="btn" type="submit" [disabled]="loading()">
         <span *ngIf="!loading()">Zaloguj</span>
         <span *ngIf="loading()">Logowanie...</span>
       </button>
-
       <footer class="auth__footer">
         <span>v0.1</span>
         <a class="link" routerLink="/dashboard">Wejdź bez logowania</a>
